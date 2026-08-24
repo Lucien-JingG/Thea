@@ -1,0 +1,37 @@
+servers: []
+
+llm:
+  provider: qwen
+  api_key_env: DASHSCOPE_API_KEY
+  model: qwen3-max
+  max_tokens: 2048
+
+context:
+  compaction:
+    enabled: true
+    context_window: 128000
+    reserve_tokens: 8192
+    keep_recent_turns: 4
+    keep_recent_tokens: 16000
+    tool_result_max_chars: 3000
+    reasoning_max_chars: 2000
+    max_input_chars: 240000
+    max_summary_rounds: 4
+
+evaluation:
+  required_tools:
+    - pick_object
+  segment_tools:
+    - pick_object
+  max_segments: 8
+  post_conditions: {}
+
+robotwin:
+  task_name: pick_dual_bottles
+  task_config: demo_clean
+  seed: 0
+  episode_id: 0
+  instruction: Pick up both bottles.
+  policy_url: ws://127.0.0.1:18080
+  action_type: joint
+  frequency: 30

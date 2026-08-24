@@ -76,7 +76,11 @@ class SceneGraphRobotBrief:
     holding: tuple[str, ...] = field(default_factory=tuple)
 
     def __post_init__(self) -> None:
-        pose = _normalize_position(self.pose, field_name="robot.pose")
+        pose = _normalize_position(
+            self.pose,
+            field_name="robot.pose",
+            allowed_widths={2, 3, 4, 7},
+        )
         holding = _normalize_refs(self.holding, field_name="robot.holding")
         if len(set(holding)) != len(holding):
             raise ValueError("robot.holding must not contain duplicate refs")
@@ -392,6 +396,7 @@ def _normalize_position(
     value: Sequence[float] | None,
     *,
     field_name: str,
+    allowed_widths: set[int] | None = None,
 ) -> tuple[float, ...] | None:
     if value is None:
         return None
@@ -405,8 +410,10 @@ def _normalize_position(
         if not math.isfinite(number):
             raise ValueError(f"{field_name} coordinates must be finite")
         normalized.append(number)
-    if len(normalized) not in {2, 3, 4}:
-        raise ValueError(f"{field_name} must contain 2, 3, or 4 coordinates")
+    widths = {2, 3, 4} if allowed_widths is None else allowed_widths
+    if len(normalized) not in widths:
+        choices = ", ".join(str(width) for width in sorted(widths))
+        raise ValueError(f"{field_name} must contain {choices} coordinates")
     return tuple(normalized)
 
 
