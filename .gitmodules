@@ -1,0 +1,4 @@
+[submodule "RoboTwin"]
+	path = RoboTwin
+	url = https://github.com/Lucien-JingG/RoboTwin.git
+	branch = archive/thea-current-work-20260824

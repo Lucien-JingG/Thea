@@ -716,3 +716,62 @@ Activated-Skills: code-agent-core, parameter-sanity
 ## Follow-ups
 
 - 在用户本地桌面终端执行一次 `--gui`，确认 `agentview` 窗口和退出按键符合预期。
+
+---
+
+Doc-ID: IMPL-2026-08-24-004
+Doc-Type: implementation
+Owner: Thea
+Date: 2026-08-24
+Version: v1.0
+Status: final
+Source: 用户要求完整存档当前三层仓库状态并切换到 Thea 官方纯净版本
+Activated-Skills: code-agent-core
+
+## Summary
+
+- 将 Thea 当前开发状态保存在 `archive/current-work-20260824`。
+- 将 XPolicyLab 本地修复固化为 `dd42d0c` 并推送至个人 fork。
+- 将 RoboTwin 的 XPolicyLab 指针及 fork 映射固化为 `9615cb0` 并推送至个人 fork。
+- 为 Thea 补充顶层 `.gitmodules`，使嵌套存档可从个人 fork 递归恢复。
+- 官方纯净开发基线确认为 `origin/main@f690e84`。
+
+## Assumptions
+
+- `.env`、虚拟环境、缓存、RoboTwin assets 和评估输出继续作为本地忽略文件保留，不纳入 GitHub 存档。
+- “纯净版本”指代码树严格基于最新获取的官方 `origin/main`，不删除忽略文件。
+
+## Open Questions
+
+- None
+
+## Plan Summary
+
+1. 依次固化并推送 XPolicyLab、RoboTwin 和 Thea。
+2. 让每一层 `.gitmodules` 指向包含下一层存档提交的个人 fork。
+3. 从最新官方 `origin/main` 创建独立的纯净开发分支。
+4. 校验远程哈希、子模块可恢复性和纯净工作区状态。
+
+## Changes (by file/module)
+
+- `RoboTwin/XPolicyLab/policy/demo_policy/model.py`：保存单环境配置缺少 `sim` 时回退到 batch size 1 的现有本地修复。
+- `RoboTwin/.gitmodules`：存档分支改为引用个人 XPolicyLab fork。
+- `RoboTwin/XPolicyLab`：更新到包含本地修复的存档提交。
+- `.gitmodules`：新增 RoboTwin 个人 fork 和存档分支映射。
+- `RoboTwin`：更新到可递归恢复的 RoboTwin 存档提交。
+
+## Tests Run
+
+- 三层仓库 `git diff --check`。
+- 三层仓库工作区状态、gitlink 提交和远程分支哈希核对。
+- GitHub 推送回执及递归子模块 URL/提交可达性检查。
+
+## Risks and Rollback Notes
+
+- GitHub 存档不包含被 `.gitignore` 忽略的本地数据；`.env` 不应上传，assets 如需离线保留应另行备份。
+- 切换纯净分支不会删除忽略文件，因此代码提交纯净，但目录中仍保留环境与缓存。
+- 可随时切回 `archive/current-work-20260824` 恢复顶层存档；嵌套分支使用相同日期命名。
+
+## Follow-ups
+
+- 在新的纯净开发分支上按后续需求开发，不直接改动存档分支。
